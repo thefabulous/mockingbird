@@ -126,7 +126,13 @@ struct Downloader {
         continue
       }
       
-      let destinationPath = basePath + entryPath
+      // Reject entries that resolve outside the output directory ("../", absolute paths):
+      // the archive library extracts to whatever URL it is given (GHSA-c2cc-3569-6jh2).
+      let destinationPath = (basePath + entryPath).normalize()
+      guard destinationPath.string.hasPrefix(basePath.normalize().string + "/") else {
+        log("Skipping asset bundle entry outside the output directory at \(entryPath)")
+        continue
+      }
       if destinationPath.exists {
         if !config.overwrite {
           log("Not overwriting existing contents at \(entryPath)")
