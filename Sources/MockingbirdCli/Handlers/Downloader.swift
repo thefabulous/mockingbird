@@ -112,6 +112,12 @@ struct Downloader {
   
   private func extractAssetBundle(_ archive: Archive, to path: Path) throws {
     let basePath = path.absolute()
+    // Containment is meaningless for the filesystem root: every absolute entry would be "inside".
+    let normalizedBase = basePath.normalize().string
+    guard normalizedBase != "/" else {
+      throw Error.validationFailed("Refusing to extract the asset bundle into the filesystem root; choose another output directory")
+    }
+    let basePrefix = normalizedBase + "/"
     for entry in archive {
       let entryPath = Path(entry.path)
       guard
@@ -129,8 +135,6 @@ struct Downloader {
       // Reject entries that resolve outside the output directory ("../", absolute paths):
       // the archive library extracts to whatever URL it is given (GHSA-c2cc-3569-6jh2).
       let destinationPath = (basePath + entryPath).normalize()
-      let normalizedBase = basePath.normalize().string
-      let basePrefix = normalizedBase.hasSuffix("/") ? normalizedBase : normalizedBase + "/"
       guard destinationPath.string.hasPrefix(basePrefix) else {
         log("Skipping asset bundle entry outside the output directory at \(entryPath)")
         continue
