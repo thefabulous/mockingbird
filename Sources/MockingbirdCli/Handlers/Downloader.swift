@@ -132,6 +132,14 @@ struct Downloader {
         continue
       }
       
+      // Symlink entries can chain out of the output directory ("s" -> ".", then "esc" -> "s/../x"),
+      // and later entries are written through them. ZIPFoundation checks each link target by text
+      // only, so the asset bundle does not get symlinks.
+      guard entry.type != .symlink else {
+        log("Skipping asset bundle symlink entry at \(entryPath)", type: .warn)
+        continue
+      }
+
       // Reject entries that resolve outside the output directory ("../", absolute paths):
       // the archive library extracts to whatever URL it is given (GHSA-c2cc-3569-6jh2).
       let destinationPath = (basePath + entryPath).normalize()
