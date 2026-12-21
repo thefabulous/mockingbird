@@ -1,5 +1,5 @@
 {
-  "originHash" : "91ecef15b7f0e85fb61f88938ae79a9f822dd673c732edde5ccdec97291bd496",
+  "originHash" : "18da99612e59b6a3854945f724fc5353ec0ac11d08cf84e90a3e7dc22fcfe7ad",
   "pins" : [
     {
       "identity" : "aexml",
@@ -49,10 +49,10 @@
     {
       "identity" : "swift-syntax",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/apple/swift-syntax.git",
+      "location" : "https://github.com/swiftlang/swift-syntax.git",
       "state" : {
-        "revision" : "75e60475d9d8fd5bbc16a12e0eaa2cb01b0c322e",
-        "version" : "0.50500.0"
+        "revision" : "050f1a346fbbac0ca2cfb15a95274f7bd1cf0ccf",
+        "version" : "604.0.0"
       }
     },
     {
