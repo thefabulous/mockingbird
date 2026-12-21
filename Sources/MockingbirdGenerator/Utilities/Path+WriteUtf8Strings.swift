@@ -122,7 +122,9 @@ extension Path {
     let tmpFileURL = URL(fileURLWithPath: "\(tmpFilePath.absolute())", isDirectory: false)
     let outputFileURL = URL(fileURLWithPath: "\(absolute())", isDirectory: false)
     
-    FileManager.default.delegate = FileManagerMoveDelegate.shared
-    _ = try FileManager.default.moveItem(at: tmpFileURL, to: outputFileURL)
+    // Foundation traps when a delegate is set on `FileManager.default`, so use a private instance.
+    let fileManager = FileManager()
+    fileManager.delegate = FileManagerMoveDelegate.shared
+    _ = try fileManager.moveItem(at: tmpFileURL, to: outputFileURL)
   }
 }
