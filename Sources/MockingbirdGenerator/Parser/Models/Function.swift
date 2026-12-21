@@ -96,7 +96,10 @@ struct Function: CustomStringConvertible, CustomDebugStringConvertible, Serializ
               attributes.insert(.autoclosure)
               mutableComponent = mutableComponent.dropFirst("@autoclosure".count)
             } else if mutableComponent.hasPrefix("@") { // Unknown parameter attribute.
-              logWarning("Ignoring unknown parameter attribute \(String(mutableComponent).singleQuoted) in function type declaration \(String(serialized).singleQuoted)")
+              // Log an immutable copy: capturing `mutableComponent` in the escaping autoclosure
+              // boxes it, and optimized Swift 6.4 builds then abort with an exclusivity conflict.
+              let unknownAttribute = String(mutableComponent)
+              logWarning("Ignoring unknown parameter attribute \(unknownAttribute.singleQuoted) in function type declaration \(String(serialized).singleQuoted)")
               let index = mutableComponent.firstIndex(where: { !$0.isLetter && !$0.isNumber })
                 ?? mutableComponent.endIndex
               mutableComponent = mutableComponent[index...]

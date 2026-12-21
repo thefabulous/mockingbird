@@ -80,13 +80,15 @@ extension Path {
     let write: (String) throws -> Void = { contents in
       let rawData = contents.utf8CString
       let count = rawData.count-1 // Last character is a `Nul` character in a C string.
-      guard count > 0, let data = rawData.withUnsafeBytes({
-        $0.bindMemory(to: UInt8.self).baseAddress
-      }) else { throw WriteUtf8StringFailure.dataEncodingFailure }
-      
-      let written = outputStream.write(data, maxLength: count)
-      guard written == count else {
-        throw WriteUtf8StringFailure.streamWritingFailure(error: outputStream.streamError)
+      // Write inside `withUnsafeBytes`: the pointer is only valid there. Using it afterwards let
+      // optimized builds free `rawData` first and drop the end of a chunk from the output.
+      try rawData.withUnsafeBytes { buffer in
+        guard count > 0, let data = buffer.bindMemory(to: UInt8.self).baseAddress
+          else { throw WriteUtf8StringFailure.dataEncodingFailure }
+        let written = outputStream.write(data, maxLength: count)
+        guard written == count else {
+          throw WriteUtf8StringFailure.streamWritingFailure(error: outputStream.streamError)
+        }
       }
     }
     
@@ -120,7 +122,9 @@ extension Path {
     let tmpFileURL = URL(fileURLWithPath: "\(tmpFilePath.absolute())", isDirectory: false)
     let outputFileURL = URL(fileURLWithPath: "\(absolute())", isDirectory: false)
     
-    FileManager.default.delegate = FileManagerMoveDelegate.shared
-    _ = try FileManager.default.moveItem(at: tmpFileURL, to: outputFileURL)
+    // Foundation traps when a delegate is set on `FileManager.default`, so use a private instance.
+    let fileManager = FileManager()
+    fileManager.delegate = FileManagerMoveDelegate.shared
+    _ = try fileManager.moveItem(at: tmpFileURL, to: outputFileURL)
   }
 }
