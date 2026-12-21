@@ -75,6 +75,8 @@ if ProcessInfo.processInfo.environment["MKB_BUILD_EXECUTABLES"] != "1" {
         linkerSettings: [
           .unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path"]),
           .unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path/Libraries"]),
+          // Leave room in the Mach-O header for the rpaths that `automation build cli` adds.
+          .unsafeFlags(["-Xlinker", "-headerpad_max_install_names"]),
         ]),
       .target(
         name: "MockingbirdGenerator",

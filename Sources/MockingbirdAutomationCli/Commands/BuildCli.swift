@@ -28,11 +28,12 @@ extension Build {
       let version = try getVersionString()
       
       // Get rid of toolchain-dependent rpaths which aren't guaranteed to have a compatible version
-      // of the internal SwiftSyntax parser lib.
+      // of the internal SwiftSyntax parser lib. Binaries built against SwiftParser (swift-syntax
+      // 509+) no longer get this rpath, so a missing entry is not an error.
       let developerDirectory = try XcodeSelect.printPath()
       let swiftToolchainPath = developerDirectory
         + "Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/macosx"
-      try InstallNameTool.deleteRpath(swiftToolchainPath.absolute().string, binary: binary)
+      try? InstallNameTool.deleteRpath(swiftToolchainPath.absolute().string, binary: binary)
       // Swift 5.5 is only present in Xcode 13.2+
       let swift5_5ToolchainPath = developerDirectory
         + "Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.5/macosx"
