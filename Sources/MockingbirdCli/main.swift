@@ -4,7 +4,10 @@ import MockingbirdGenerator
 
 /// Whether ArgumentParser threw the error itself, for example `CleanExit` or its internal
 /// `CommandError` for `--help` and `--version`. ArgumentParser prints those with its own text.
+/// A `ValidationError` thrown from `run()` is excluded: it would print the root usage, not the
+/// usage of the subcommand that failed.
 func isArgumentParserError(_ error: Error) -> Bool {
+  guard !(error is ValidationError) else { return false }
   return String(reflecting: type(of: error)).hasPrefix("ArgumentParser.")
 }
 
